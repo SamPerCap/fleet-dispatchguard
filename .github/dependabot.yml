@@ -32,7 +32,7 @@ updates:
         patterns: ["*"]
     ignore:
       # A new .NET or Node major is a decision of its own (global.json pins the SDK), not a digest refresh.
-      - dependency-name: mcr.microsoft.com/dotnet/*
+      - dependency-name: dotnet/*
         update-types: [version-update:semver-major]
       - dependency-name: node
         update-types: [version-update:semver-major]
