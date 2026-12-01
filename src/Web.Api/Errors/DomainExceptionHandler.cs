@@ -1,3 +1,4 @@
+using DispatchGuard.API.Http;
 using DispatchGuard.Core.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
@@ -13,18 +14,18 @@ public sealed class DomainExceptionHandler(
     {
         var problem = Map(exception);
         if (problem.Status == StatusCodes.Status500InternalServerError)
-            logger.LogError(exception, "Unhandled exception on {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
+            logger.LogError(exception, "Unhandled exception on {Method} {Path}", LogText.Clean(httpContext.Request.Method), LogText.Clean(httpContext.Request.Path.Value));
 
         // Not a rejection: the client may simply try again (SPEC 0065 R5).
         if (exception is ResourceBusyException busy)
         {
-            logger.LogWarning("{Resource} was busy for too long on {Method} {Path}", busy.Resource, httpContext.Request.Method, httpContext.Request.Path);
+            logger.LogWarning("{Resource} was busy for too long on {Method} {Path}", busy.Resource, LogText.Clean(httpContext.Request.Method), LogText.Clean(httpContext.Request.Path.Value));
             httpContext.Response.Headers.RetryAfter = "1";
         }
 
         if (exception is AttemptNotRecordedException)
         {
-            logger.LogError(exception, "{Path} was refused because it could not be recorded", httpContext.Request.Path);
+            logger.LogError(exception, "{Path} was refused because it could not be recorded", LogText.Clean(httpContext.Request.Path.Value));
         }
 
         httpContext.Response.StatusCode = problem.Status!.Value;

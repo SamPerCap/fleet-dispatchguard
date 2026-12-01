@@ -91,7 +91,7 @@ public sealed partial class RequestTracing(RequestDelegate next, IServiceScopeFa
         }
         catch (Exception exception)
         {
-            logger.LogWarning("The trace of {Method} {Path} was lost: {Reason}", trace.Method, trace.Path, exception.GetType().Name);
+            logger.LogWarning("The trace of {Method} {Path} was lost: {Reason}", LogText.Clean(trace.Method), LogText.Clean(trace.Path), exception.GetType().Name);
         }
     }
 

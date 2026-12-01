@@ -9,6 +9,10 @@ updates:
     groups:
       nuget:
         update-types: [minor, patch]
+    ignore:
+      # Swashbuckle 11 needs Microsoft.OpenApi 3, which ASP.NET Core 10 rejects; it moves with the .NET major.
+      - dependency-name: Swashbuckle.AspNetCore
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: npm
     directory: /web
@@ -26,6 +30,12 @@ updates:
     groups:
       docker:
         patterns: ["*"]
+    ignore:
+      # A new .NET or Node major is a decision of its own (global.json pins the SDK), not a digest refresh.
+      - dependency-name: mcr.microsoft.com/dotnet/*
+        update-types: [version-update:semver-major]
+      - dependency-name: node
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: docker-compose
     directory: /deploy/test
@@ -34,6 +44,10 @@ updates:
     groups:
       docker-compose:
         patterns: ["*"]
+    ignore:
+      # The tests must run the PostgreSQL major that production runs.
+      - dependency-name: postgres
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
     directory: /
