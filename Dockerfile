@@ -5,14 +5,14 @@
 #   demo loader      docker run --entrypoint dotnet <image> /app/sample-data/DispatchGuard.SampleData.dll --api <url> [--reset-key <k> | --check]
 # Base images by digest, so that the same commit is always the same image; Dependabot proposes the new ones.
 
-FROM node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS web
+FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS web
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY web/ ./
 RUN npm run build
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60 AS build
 WORKDIR /repo
 RUN dotnet tool install dotnet-ef --version 10.0.15 --tool-path /tools
 COPY global.json Directory.Build.props .editorconfig ./
@@ -35,7 +35,7 @@ RUN dotnet publish src/Web.Api/Web.Api.csproj --no-restore -c Release -o /out/ap
  && /tools/dotnet-ef migrations bundle --configuration Release --project src/Infrastructure --startup-project src/Web.Api -o /out/migrations/apply
 
 # Without shell or package manager. "extra" brings the time zones and the cultures: the hours are of Madrid.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra@sha256:c8dd08a50d8ffd19bd8da72edee05a7ac15b486a5b1869cf46fdb370bf1fbc76
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled-extra@sha256:d423e62cc92855b5bfcd0ddde7d03d11731d5e689ec82f7e93a1756302a400a8
 COPY --from=build /out/ /app/
 COPY --from=web /web/dist/ /app/api/wwwroot/
 # The content root, where the configuration and the web are.
